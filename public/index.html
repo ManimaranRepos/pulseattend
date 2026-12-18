@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PulseAttend — Biometric Attendance &amp; Automated Alert Platform</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --parchment: #F1F5F9;
+      --paper: #FFFFFF;
+      --maroon: #1E3A8A;
+      --maroon-dark: #0F172A;
+      --brass: #0D9488;
+      --brass-soft: #CCFBF1;
+      --ink: #0F172A;
+      --muted: #64748B;
+      --border: #E2E8F0;
+      --green-bg: #E8F5EC; --green-fg: #1B6B3A;
+      --amber-bg: #FDF3DF; --amber-fg: #8E5808;
+      --red-bg: #FCE8E8; --red-fg: #9D1C24;
+      --gray-bg: #E2E8F0; --gray-fg: #475569;
+      --teams: #5B5FC7;
+      --wa: #1B8755;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: var(--parchment); color: var(--ink); line-height: 1.5;
+    }
+    h1, h2, h3, .serif { font-family: 'Inter', system-ui, sans-serif; letter-spacing: -0.01em; }
+    header {
+      background: linear-gradient(135deg, #0F172A 0%, #1E3A8A 60%, #0E7490 100%);
+      color: #FFFFFF; border-bottom: 3px solid #0EA5E9;
+      padding: 22px 24px 20px;
+    }
+    .header-inner, main { max-width: 1220px; margin: 0 auto; }
+    .header-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px; }
+    .kicker { font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: #7DD3FC; font-weight: 600; margin-bottom: 4px; }
+    header h1 { margin: 0; font-size: clamp(24px, 3vw, 32px); font-weight: 700; line-height: 1.15; }
+    .subtitle { margin: 4px 0 0; color: #DBEAFE; font-size: 14px; }
+    .mode-pills { display: flex; gap: 8px; flex-wrap: wrap; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px;
+      border-radius: 999px; font-size: 12px; font-weight: 600;
+      background: rgba(255,255,255,0.12); border: 1px solid rgba(125,211,252,0.45); color: #F0F9FF;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #38BDF8; }
+    .dot.live { background: #52E08A; }
+
+    main { padding: 20px 24px 48px; }
+    .sandbox-banner {
+      background: #F0F9FF; border: 1px solid #BAE6FD; border-left: 4px solid #0EA5E9;
+      border-radius: 8px; padding: 12px 16px; font-size: 13.5px; color: #0C4A6E;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+      margin-bottom: 18px;
+    }
+    .sandbox-banner code { background: #E0F2FE; padding: 2px 6px; border-radius: 4px; font-size: 12.5px; }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 20px; }
+    .kpi { background: var(--paper); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
+    .kpi-label { font-size: 12px; color: var(--muted); font-weight: 500; text-transform: uppercase; letter-spacing: 0.05em; }
+    .kpi-val { font-family: 'Newsreader', Georgia, serif; font-size: 30px; font-weight: 700; margin-top: 2px; color: var(--maroon); }
+    .kpi-sub { font-size: 12px; color: var(--muted); }
+
+    .card {
+      background: var(--paper); border: 1px solid var(--border); border-radius: 12px;
+      padding: 18px 20px; margin-bottom: 18px; box-shadow: 0 1px 3px rgba(36,25,27,0.04);
+    }
+    .card-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; border-bottom: 1px solid #E2E8F0; padding-bottom: 10px; }
+    .card-head h2 { margin: 0; font-size: 20px; color: var(--maroon); }
+    .card-head .hint { font-size: 12.5px; color: var(--muted); }
+
+    .btn-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    button, .btn {
+      font-family: inherit; font-size: 13.5px; font-weight: 600; border-radius: 8px;
+      padding: 9px 15px; cursor: pointer; border: 1px solid transparent; transition: all .15s ease;
+      text-decoration: none; display: inline-flex; align-items: center; gap: 7px;
+    }
+    .btn-primary { background: var(--maroon); color: #FFFFFF; }
+    .btn-primary:hover { background: var(--maroon-dark); }
+    .btn-brass { background: var(--brass); color: #FFFFFF; }
+    .btn-brass:hover { background: #0F766E; }
+    .btn-outline { background: #FFFFFF; color: var(--ink); border-color: var(--border); }
+    .btn-outline:hover { border-color: #0EA5E9; background: #F0F9FF; }
+    .btn-sm { padding: 6px 11px; font-size: 12.5px; }
+    .btn-wa { background: var(--wa); color: #fff; }
+    .btn-wa:hover { background: #146C43; }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .sim-form {
+      display: grid; grid-template-columns: 2fr 1fr auto; gap: 10px; align-items: end;
+      margin-top: 14px; padding-top: 14px; border-top: 1px dashed var(--border);
+    }
+    @media (max-width: 720px) { .sim-form { grid-template-columns: 1fr; } }
+    label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+    select, input[type="time"], input[type="text"], input[type="url"], input[type="password"] {
+      width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 7px;
+      font-family: inherit; font-size: 13.5px; background: #fff; color: var(--ink);
+    }
+    .quick-times { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+    .chip { font-size: 11.5px; padding: 3px 8px; border-radius: 999px; background: var(--brass-soft); color: #115E59; border: none; cursor: pointer; font-weight: 600; }
+    .chip:hover { background: #99F6E4; }
+
+    .split { display: grid; grid-template-columns: 1.15fr 1fr; gap: 18px; align-items: start; }
+    @media (max-width: 980px) { .split { grid-template-columns: 1fr; } }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th { text-align: left; font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); padding: 8px 10px; border-bottom: 1px solid var(--border); background: #F8FAFC; }
+    td { padding: 9px 10px; border-bottom: 1px solid #F1F5F9; vertical-align: top; }
+    .raw-code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px; color: #334155; background: #F1F5F9; padding: 3px 6px; border-radius: 4px; display: inline-block; max-width: 240px; word-break: break-all; }
+
+    .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700; white-space: nowrap; }
+    .b-ontime { background: var(--green-bg); color: var(--green-fg); }
+    .b-grace { background: var(--amber-bg); color: var(--amber-fg); }
+    .b-late { background: var(--red-bg); color: var(--red-fg); }
+    .b-absent { background: #0F172A; color: #E0F2FE; }
+    .b-sandbox { background: var(--gray-bg); color: var(--gray-fg); }
+    .b-live { background: var(--green-bg); color: var(--green-fg); }
+
+    .notif-list { display: flex; flex-direction: column; gap: 14px; }
+    .notif-item { border: 1px solid var(--border); border-radius: 10px; padding: 14px; background: #FFFFFF; }
+    .notif-meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+    .notif-title { font-weight: 700; font-size: 14px; color: var(--ink); }
+    .previews { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 640px) { .previews { grid-template-columns: 1fr; } }
+
+    .teams-card {
+      border: 1px solid #D9DBF4; border-left: 4px solid var(--teams); border-radius: 8px;
+      padding: 10px 12px; background: #F8F9FE; font-size: 12.5px;
+    }
+    .channel-head { display: flex; justify-content: space-between; align-items: center; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 6px; }
+    .teams-card .channel-head { color: var(--teams); }
+    .teams-facts { margin: 6px 0 0; padding: 0; list-style: none; }
+    .teams-facts li { display: flex; justify-content: space-between; gap: 8px; padding: 2px 0; border-bottom: 1px dotted #E2E4F5; font-size: 12px; }
+    .teams-facts li span:first-child { color: #56597A; font-weight: 600; }
+
+    .wa-card {
+      border: 1px solid #C8E6D5; border-left: 4px solid var(--wa); border-radius: 8px;
+      padding: 10px 12px; background: #F1FAF4; font-size: 12.5px; display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .wa-card .channel-head { color: var(--wa); }
+    .wa-bubble {
+      background: #DCF8C6; border-radius: 8px; padding: 8px 10px; white-space: pre-wrap;
+      font-size: 12px; color: #1B2B1F; line-height: 1.45; margin-bottom: 8px;
+      box-shadow: 0 1px 1px rgba(0,0,0,0.06);
+    }
+
+    details { border: 1px solid var(--border); border-radius: 10px; background: var(--paper); padding: 12px 16px; margin-bottom: 18px; }
+    summary { cursor: pointer; font-weight: 700; color: var(--maroon); font-size: 15px; list-style: none; display: flex; justify-content: space-between; align-items: center; }
+    summary::after { content: "▾"; font-size: 14px; color: var(--brass); }
+    details[open] summary::after { content: "▴"; }
+    .config-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin-top: 14px; }
+
+    .code-box {
+      background: #0F172A; color: #E2E8F0; border-radius: 8px; padding: 12px 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px;
+      overflow-x: auto; position: relative; white-space: pre; line-height: 1.5;
+    }
+    .toast {
+      position: fixed; bottom: 20px; right: 20px; background: var(--maroon); color: #FFFFFF;
+      padding: 10px 16px; border-radius: 8px; font-size: 13px; font-weight: 600;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.2); opacity: 0; pointer-events: none; transition: opacity .2s;
+      border-left: 4px solid var(--brass); z-index: 99;
+    }
+    .toast.show { opacity: 1; }
+    .mini-form { display: grid; grid-template-columns: 0.7fr 1.6fr 1.2fr 1.2fr auto; gap: 8px; align-items: end; margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--border); }
+    @media (max-width: 720px) { .mini-form { grid-template-columns: 1fr 1fr; } }
+    textarea { width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 7px; font-family: ui-monospace, Menlo, monospace; font-size: 12.5px; }
+    input[type="file"] { font-size: 12.5px; }
+    details.inner-details { margin: 12px 0 0; padding: 10px 12px; }
+    .small-muted { font-size: 12.5px; color: var(--muted); }
+    .hint-box { background: #F0FDFA; border: 1px solid var(--brass-soft); border-left: 3px solid var(--brass); border-radius: 8px; padding: 10px 12px; font-size: 12.5px; margin-top: 10px; color: #0C4A6E; }
+    .delivery-result { margin-top: 12px; border-radius: 8px; padding: 10px 12px; font-size: 12.5px; background: #F8FAFC; border: 1px solid var(--border); }
+    .delivery-result pre { margin: 4px 0 8px; white-space: pre-wrap; word-break: break-all; font-size: 11.5px; }
+    .btn-danger { background: #FFFFFF; color: var(--red-fg); border-color: #E9C4C6; padding: 4px 9px; font-size: 12px; }
+    .empty { text-align: center; padding: 28px 14px; color: var(--muted); font-size: 13.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="header-top">
+        <div>
+          <div class="kicker" id="org-kicker">PulseAttend Demo Workspace</div>
+          <h1>PulseAttend &mdash; Smart Attendance &amp; Alert Platform</h1>
+          <p class="subtitle">Turnkey, system-agnostic biometric attendance &bull; ZKTeco / eSSL ADMS push &bull; Automated Teams &amp; WhatsApp alerts for Management / HR</p>
+        </div>
+        <div class="mode-pills">
+          <span class="pill"><span class="dot" id="dot-teams"></span>Teams: <span id="mode-teams">Sandbox</span></span>
+          <span class="pill"><span class="dot" id="dot-wa"></span>WhatsApp: <span id="mode-wa">Sandbox</span></span>
+          <span class="pill" id="shift-pill">Shift: 09:00 AM IST (+15m grace)</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="sandbox-banner">
+      <div>
+        <strong>Live Demo Workspace:</strong> Uses the real open <strong>ZKTeco / eSSL ADMS (iclock)</strong> push protocol at <code>POST /iclock/cdata</code> with <strong id="banner-staff">Example Demo Employees</strong>. Works with any organization &mdash; offices, schools, colleges, hospitals, factories and multi-branch teams. Alerts run in Sandbox Mode unless you connect a live Teams webhook or WhatsApp API below.
+      </div>
+      <span id="today-label" style="font-weight:600; white-space:nowrap;"></span>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi"><div class="kpi-label">Employees on Roster</div><div class="kpi-val" id="k-total">5</div><div class="kpi-sub" id="k-total-sub">Sample roster</div></div>
+      <div class="kpi"><div class="kpi-label">On Time / Grace</div><div class="kpi-val" id="k-ontime" style="color:var(--green-fg)">0</div><div class="kpi-sub" id="k-ontime-sub">&le; 09:15 AM IST</div></div>
+      <div class="kpi"><div class="kpi-label">Late Punches</div><div class="kpi-val" id="k-late" style="color:var(--red-fg)">0</div><div class="kpi-sub" id="k-late-sub">&gt; 09:15 AM IST</div></div>
+      <div class="kpi"><div class="kpi-label">Marked Absent</div><div class="kpi-val" id="k-absent">0</div><div class="kpi-sub" id="k-absent-sub">09:45 AM roll-call</div></div>
+      <div class="kpi"><div class="kpi-label">Management Alerts</div><div class="kpi-val" id="k-alerts" style="color:var(--brass)">0</div><div class="kpi-sub">Teams + WhatsApp</div></div>
+    </div>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>Testing Timeline &amp; Punch Machine Simulator</h2>
+        <span class="hint">Each click fires a real ADMS <code>POST /iclock/cdata</code> payload</span>
+      </div>
+      <div class="btn-row">
+        <button class="btn-primary" id="btn-timeline" onclick="runTimeline()">&#9654; Run Full Morning Timeline</button>
+        <button class="btn-brass" id="btn-absent" onclick="runAbsentCheck()">Run Absent Check</button>
+        <button class="btn-outline" id="btn-reset" onclick="resetSandbox()">Reset Today's Logs &amp; Alerts</button>
+      </div>
+
+      <div class="sim-form">
+        <div>
+          <label for="sim-staff">Employee (PIN)</label>
+          <select id="sim-staff"></select>
+        </div>
+        <div>
+          <label for="sim-time">Punch Time (IST)</label>
+          <input type="time" id="sim-time" value="09:24" />
+          <div class="quick-times" id="quick-times">
+            <button type="button" class="chip" onclick="setTime('08:48')">08:48 On Time</button>
+            <button type="button" class="chip" onclick="setTime('09:07')">09:07 Grace</button>
+            <button type="button" class="chip" onclick="setTime('09:24')">09:24 Late</button>
+            <button type="button" class="chip" onclick="setTime('09:38')">09:38 Very Late</button>
+          </div>
+        </div>
+        <div>
+          <button class="btn-primary" style="width:100%" onclick="sendSinglePunch()">Fire ADMS Punch</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" id="roster-section">
+      <div class="card-head">
+        <h2>Employee Roster &amp; Shift Rules</h2>
+        <span class="hint" id="storage-hint">Saved persistently</span>
+      </div>
+      <div class="split">
+        <div>
+          <div class="table-wrap" style="max-height:340px; overflow-y:auto;">
+            <table>
+              <thead><tr><th>PIN</th><th>Name</th><th>Department</th><th>Role</th><th></th></tr></thead>
+              <tbody id="roster-body"></tbody>
+            </table>
+          </div>
+          <div class="mini-form">
+            <div><label for="st-pin">PIN</label><input type="text" id="st-pin" placeholder="e.g. 1006" /></div>
+            <div><label for="st-name">Name</label><input type="text" id="st-name" placeholder="Employee name" /></div>
+            <div><label for="st-dept">Department</label><input type="text" id="st-dept" placeholder="Department" /></div>
+            <div><label for="st-role">Role</label><input type="text" id="st-role" placeholder="Designation" /></div>
+            <div><button class="btn-primary" onclick="addStaff()">Add / Update</button></div>
+          </div>
+          <details class="inner-details">
+            <summary>Bulk CSV Import (upload or paste)</summary>
+            <p class="small-muted">CSV columns: <code>PIN,Name,Department,Role</code> (header optional). Existing PINs are updated; new PINs are added.</p>
+            <div class="config-grid">
+              <div><label for="csv-file">Upload .csv file</label><input type="file" id="csv-file" accept=".csv,text/csv" onchange="loadCsvFile(this)" /></div>
+              <div><label for="csv-text">Or paste CSV text</label><textarea id="csv-text" rows="4" placeholder="PIN,Name,Department,Role&#10;2001,Ramesh V.,Support,Support Executive"></textarea></div>
+            </div>
+            <div class="btn-row" style="margin-top:10px;">
+              <button class="btn-brass btn-sm" onclick="importCsv()">Import CSV</button>
+              <a class="btn btn-outline btn-sm" href="/api/staff/sample.csv" download="pulseattend-employees-sample.csv">Download Sample CSV</a>
+              <button class="btn-outline btn-sm" onclick="restoreSample()">Restore Sample Employees</button>
+            </div>
+            <div id="csv-result" class="small-muted" style="margin-top:8px;"></div>
+          </details>
+        </div>
+        <div>
+          <h3 style="margin:0 0 10px; color:var(--maroon); font-size:17px;">Shift &amp; Alert Rules</h3>
+          <div class="config-grid" style="margin-top:0;">
+            <div><label for="sh-start">Shift Start (IST)</label><input type="time" id="sh-start" /></div>
+            <div><label for="sh-grace">Grace Period (mins)</label><input type="number" id="sh-grace" min="0" max="240" /></div>
+            <div><label for="sh-absent">Absent Roll-Call Time</label><input type="time" id="sh-absent" /></div>
+            <div><label for="sh-org">Organization Name</label><input type="text" id="sh-org" placeholder="PulseAttend Demo Workspace" /></div>
+            <div><label for="sh-corr">Alert Recipient (Management / HR Lead)</label><input type="text" id="sh-corr" /></div>
+            <div><label for="sh-wa">Alert Recipient WhatsApp (with country code)</label><input type="text" id="sh-wa" placeholder="+91XXXXXXXXXX" /></div>
+          </div>
+          <div class="btn-row" style="margin-top:12px;">
+            <button class="btn-primary btn-sm" onclick="saveShift()">Save Shift Rules</button>
+          </div>
+          <p class="small-muted" style="margin-top:10px;">When the alert recipient's WhatsApp number is set, every <strong>Preview in WhatsApp</strong> button opens a chat directly to that number with the alert text ready to send.</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="split">
+      <section class="card">
+        <div class="card-head">
+          <h2>Live Attendance &amp; ADMS Punch Log</h2>
+          <span class="hint" id="log-count">0 records</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>PIN &amp; Employee</th>
+                <th>Time (IST)</th>
+                <th>Status</th>
+                <th>Raw ADMS Payload</th>
+              </tr>
+            </thead>
+            <tbody id="log-body">
+              <tr><td colspan="4" class="empty">No punches yet. Click <strong>Run Full Morning Timeline</strong> or fire a simulated punch above.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>Management Alerts (Teams + WhatsApp)</h2>
+          <span class="hint" id="notif-count">0 alerts</span>
+        </div>
+        <div id="notif-list" class="notif-list">
+          <div class="empty">Late arrivals (&gt; 09:15 AM) and Absent Roll-Call summaries will appear here with Teams Adaptive Card &amp; WhatsApp previews.</div>
+        </div>
+      </section>
+    </div>
+
+    <details id="channels-panel">
+      <summary>Connect Live Microsoft Teams / WhatsApp (Optional — Saved Persistently)</summary>
+      <p style="font-size:13px; color:var(--muted); margin:10px 0 0;">
+        Leave blank to stay in Sandbox Mode. Supports modern <strong>Teams Workflows (Power Automate)</strong> webhook URLs and classic <strong>Office 365 Connector</strong> URLs, plus Meta WhatsApp Business Cloud API credentials. Settings are saved on the server across restarts.
+      </p>
+      <div class="hint-box">
+        <strong>How to get a Teams channel Workflow URL:</strong>
+        <ol style="margin:6px 0 0; padding-left:18px;">
+          <li>In Microsoft Teams, open your Management / HR alerts channel and click <strong>⋯</strong> (More options).</li>
+          <li>Choose <strong>Workflows</strong> &rarr; template <strong>"Post to a channel when a webhook request is received"</strong>.</li>
+          <li>Finish setup, copy the generated <strong>HTTP POST URL</strong>, paste it below, then click <strong>Save &amp; Send Live Test Alert</strong>.</li>
+        </ol>
+      </div>
+      <div class="config-grid">
+        <div>
+          <label for="cfg-teams">Microsoft Teams Workflow / Webhook URL (HTTPS)</label>
+          <input type="url" id="cfg-teams" placeholder="https://prod-xx.<region>.logic.azure.com/... or https://xxx.webhook.office.com/..." />
+        </div>
+        <div>
+          <label for="cfg-wa-phone">WhatsApp Cloud API Phone Number ID</label>
+          <input type="text" id="cfg-wa-phone" placeholder="e.g. 123456789012345" />
+        </div>
+        <div>
+          <label for="cfg-wa-token">WhatsApp Permanent/Temp Access Token</label>
+          <input type="password" id="cfg-wa-token" placeholder="EAAG..." />
+        </div>
+        <div>
+          <label for="cfg-wa-to">Alert Recipient WhatsApp Number (with country code)</label>
+          <input type="text" id="cfg-wa-to" placeholder="e.g. 9198XXXXXXXX" />
+        </div>
+      </div>
+      <div class="btn-row" style="margin-top:12px;">
+        <button class="btn-primary btn-sm" onclick="saveChannels(false)">Save Settings</button>
+        <button class="btn-brass btn-sm" onclick="saveChannels(true)">Save &amp; Send Live Test Alert</button>
+        <button class="btn-outline btn-sm" onclick="clearChannels()">Clear &amp; Return to Sandbox</button>
+      </div>
+      <div id="delivery-result" class="delivery-result" style="display:none;"></div>
+    </details>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>Real Punch Machine ADMS Endpoint (ZKTeco / eSSL)</h2>
+        <button class="btn-outline btn-sm" onclick="copyCurl()">Copy curl Test</button>
+      </div>
+      <p style="font-size:13.5px; margin-top:0; color:var(--muted);">
+        Point any eSSL / ZKTeco biometric terminal's <strong>ADMS / Cloud Server</strong> setting to this host (port 443 / HTTPS or HTTP), or test the exact protocol from any terminal:
+      </p>
+      <div style="margin-bottom:10px; font-size:13.5px;">
+        <strong>Push Endpoint:</strong> <code id="adms-url" style="background:#E0F2FE; padding:3px 7px; border-radius:4px;"></code>
+      </div>
+      <div class="code-box" id="curl-snippet"></div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    function esc(s) {
+      return String(s == null ? '' : s).replace(/[&<>"']/g, function(c) {
+        return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c];
+      });
+    }
+    function toast(msg) {
+      var el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(window.__tt);
+      window.__tt = setTimeout(function() { el.classList.remove('show'); }, 2800);
+    }
+    function setTime(t) { document.getElementById('sim-time').value = t; }
+
+    function statusBadge(st, lateBy) {
+      if (st === 'On Time') return '<span class="badge b-ontime">On Time</span>';
+      if (st === 'Grace') return '<span class="badge b-grace">Grace (+' + lateBy + 'm)</span>';
+      if (st === 'Late') return '<span class="badge b-late">Late (+' + lateBy + 'm)</span>';
+      return '<span class="badge b-absent">Absent</span>';
+    }
+
+    function deliveryBadge(d) {
+      if (!d || d.mode === 'sandbox') return '<span class="badge b-sandbox">Sandbox</span>';
+      return d.ok ? '<span class="badge b-live">Live Sent (' + d.status + ')</span>' : '<span class="badge b-late">Live Err (' + d.status + ')</span>';
+    }
+
+    function toMin(hm) { var a = hm.split(':'); return (+a[0]) * 60 + (+a[1]); }
+    function toHM(m) { m = ((m % 1440) + 1440) % 1440; return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); }
+    function fmt12(hm) { var a = hm.split(':').map(Number); var ap = a[0] >= 12 ? 'PM' : 'AM'; return String(((a[0] + 11) % 12) + 1).padStart(2, '0') + ':' + String(a[1]).padStart(2, '0') + ' ' + ap; }
+    async function api(url, method, body, raw) {
+      var opt = { method: method || 'GET', headers: {} };
+      if (body !== undefined) { opt.headers['Content-Type'] = raw ? 'text/plain' : 'application/json'; opt.body = raw ? body : JSON.stringify(body); }
+      var r = await fetch(url, opt);
+      var j = {}; try { j = await r.json(); } catch (e) {}
+      return { ok: r.ok, status: r.status, data: j };
+    }
+
+    function render(data) {
+      document.getElementById('today-label').textContent = 'Date (IST): ' + data.today;
+      if (data.organization) document.getElementById('org-kicker').textContent = data.organization;
+
+      document.getElementById('mode-teams').textContent = data.channels.teams === 'live' ? 'Live Webhook' : 'Sandbox';
+      document.getElementById('dot-teams').className = 'dot' + (data.channels.teams === 'live' ? ' live' : '');
+      document.getElementById('mode-wa').textContent = data.channels.whatsapp === 'live' ? 'Live Cloud API' : 'Sandbox';
+      document.getElementById('dot-wa').className = 'dot' + (data.channels.whatsapp === 'live' ? ' live' : '');
+
+      var sh = data.shift;
+      var startM = toMin(sh.start), graceEnd = startM + Number(sh.graceMinutes);
+      document.getElementById('shift-pill').textContent = 'Shift: ' + fmt12(sh.start) + ' IST (+' + sh.graceMinutes + 'm grace)';
+      document.getElementById('banner-staff').textContent = data.staffLabel + (data.isSampleRoster ? ' (sample names)' : '');
+      document.getElementById('k-total-sub').textContent = data.isSampleRoster ? 'Sample roster' : 'Saved roster';
+      document.getElementById('k-ontime-sub').textContent = '\u2264 ' + fmt12(toHM(graceEnd)) + ' IST';
+      document.getElementById('k-late-sub').textContent = '> ' + fmt12(toHM(graceEnd)) + ' IST';
+      document.getElementById('k-absent-sub').textContent = fmt12(sh.absentCheckAt) + ' roll-call';
+      document.getElementById('btn-absent').textContent = 'Run Absent Check (' + fmt12(sh.absentCheckAt) + ')';
+      document.getElementById('storage-hint').textContent = data.storage && data.storage.persistent ? 'Saved persistently (' + data.storage.file + ')' : 'Storage error: ' + (data.storage && data.storage.saveError);
+
+      var sel = document.getElementById('sim-staff');
+      var prev = sel.value;
+      var sig = JSON.stringify(data.staff);
+      if (sel.dataset.sig !== sig) {
+        sel.innerHTML = '';
+        data.staff.forEach(function(s) {
+          var opt = document.createElement('option');
+          opt.value = s.pin;
+          opt.textContent = s.pin + ' — ' + s.name + ' (' + s.dept + ')';
+          sel.appendChild(opt);
+        });
+        sel.dataset.sig = sig;
+        if (prev) sel.value = prev;
+      }
+      var qt = document.getElementById('quick-times');
+      qt.innerHTML = [[startM - 12, 'On Time'], [startM + Math.max(1, Math.min(7, Number(sh.graceMinutes))), 'Grace'], [graceEnd + 9, 'Late'], [graceEnd + 23, 'Very Late']].map(function(x) {
+        var t = toHM(x[0]);
+        return '<button type="button" class="chip" onclick="setTime(\'' + t + '\')">' + t + ' ' + x[1] + '</button>';
+      }).join('');
+
+      var rb = document.getElementById('roster-body');
+      rb.innerHTML = data.staff.length ? data.staff.map(function(s) {
+        var pj = esc(JSON.stringify(s.pin));
+        return '<tr><td><strong>' + esc(s.pin) + '</strong></td><td>' + esc(s.name) + '</td><td>' + esc(s.dept) + '</td><td>' + esc(s.role || '') + '</td>' +
+          '<td style="white-space:nowrap;"><button class="btn-outline btn-sm" onclick=\'editStaff(' + pj + ')\'>Edit</button> ' +
+          '<button class="btn-danger" onclick=\'removeStaff(' + pj + ')\'>Remove</button></td></tr>';
+      }).join('') : '<tr><td colspan="5" class="empty">Roster is empty. Add employees above or import a CSV.</td></tr>';
+      window.__staff = data.staff;
+
+      if (!window.__shiftDirty) {
+        document.getElementById('sh-start').value = sh.start;
+        document.getElementById('sh-grace').value = sh.graceMinutes;
+        document.getElementById('sh-absent').value = sh.absentCheckAt;
+        document.getElementById('sh-org').value = sh.orgName || 'PulseAttend Demo Workspace';
+        document.getElementById('sh-corr').value = sh.recipientName || 'Management / HR Lead';
+        document.getElementById('sh-wa').value = sh.recipientWhatsApp || '';
+      }
+      var tc = document.getElementById('cfg-teams');
+      tc.placeholder = data.channels.teamsHost ? ('Saved: https://' + data.channels.teamsHost + '/… (leave blank to keep)') : 'https://prod-xx.<region>.logic.azure.com/... or https://xxx.webhook.office.com/...';
+
+      var ontime = data.logs.filter(function(l) { return l.status === 'On Time' || l.status === 'Grace'; }).length;
+      var late = data.logs.filter(function(l) { return l.status === 'Late'; }).length;
+      var absent = data.logs.filter(function(l) { return l.status === 'Absent'; }).length;
+      document.getElementById('k-total').textContent = data.staff.length;
+      document.getElementById('k-ontime').textContent = ontime;
+      document.getElementById('k-late').textContent = late;
+      document.getElementById('k-absent').textContent = absent;
+      document.getElementById('k-alerts').textContent = data.notifications.length;
+
+      document.getElementById('log-count').textContent = data.logs.length + ' record' + (data.logs.length === 1 ? '' : 's');
+      var tbody = document.getElementById('log-body');
+      if (!data.logs.length) {
+        tbody.innerHTML = '<tr><td colspan="4" class="empty">No punches yet. Click <strong>Run Full Morning Timeline</strong> or fire a simulated punch above.</td></tr>';
+      } else {
+        tbody.innerHTML = data.logs.map(function(l) {
+          return '<tr>' +
+            '<td><strong>' + esc(l.name) + '</strong><div style="font-size:11.5px; color:var(--muted)">PIN ' + esc(l.pin) + ' &bull; ' + esc(l.dept) + '</div></td>' +
+            '<td><strong>' + esc(l.time12) + '</strong><div style="font-size:11px; color:var(--muted)">' + esc(l.date) + ' &bull; ' + esc(l.sn) + '</div></td>' +
+            '<td>' + statusBadge(l.status, l.lateBy) + '</td>' +
+            '<td><span class="raw-code">' + esc(l.raw) + '</span></td>' +
+          '</tr>';
+        }).join('');
+      }
+
+      document.getElementById('notif-count').textContent = data.notifications.length + ' alert' + (data.notifications.length === 1 ? '' : 's');
+      var nlist = document.getElementById('notif-list');
+      if (!data.notifications.length) {
+        nlist.innerHTML = '<div class="empty">Late arrivals (&gt; 09:15 AM) and Absent Roll-Call summaries will appear here with Teams Adaptive Card &amp; WhatsApp previews.</div>';
+      } else {
+        nlist.innerHTML = data.notifications.map(function(n) {
+          var factsHtml = (n.facts || []).map(function(kv) {
+            return '<li><span>' + esc(kv[0]) + '</span><span>' + esc(kv[1]) + '</span></li>';
+          }).join('');
+          return '<div class="notif-item">' +
+            '<div class="notif-meta">' +
+              '<span class="notif-title">' + esc(n.title) + '</span>' +
+              '<span style="font-size:11.5px; color:var(--muted)">To: ' + esc(n.to) + '</span>' +
+            '</div>' +
+            '<div class="previews">' +
+              '<div class="teams-card">' +
+                '<div class="channel-head"><span>Microsoft Teams Card</span>' + deliveryBadge(n.delivery && n.delivery.teams) + '</div>' +
+                '<div style="font-weight:700; color:#242424; margin-bottom:4px;">' + esc(n.title) + '</div>' +
+                '<ul class="teams-facts">' + factsHtml + '</ul>' +
+              '</div>' +
+              '<div class="wa-card">' +
+                '<div>' +
+                  '<div class="channel-head"><span>WhatsApp Message</span>' + deliveryBadge(n.delivery && n.delivery.whatsapp) + '</div>' +
+                  '<div class="wa-bubble">' + esc(n.whatsappText) + '</div>' +
+                '</div>' +
+                '<a class="btn btn-wa btn-sm" href="' + esc(n.waLink) + '" target="_blank" rel="noopener">Preview in WhatsApp (wa.me) &rarr;</a>' +
+              '</div>' +
+            '</div>' +
+          '</div>';
+        }).join('');
+      }
+
+      var origin = window.location.origin;
+      var adms = origin + '/iclock/cdata';
+      document.getElementById('adms-url').textContent = adms;
+      document.getElementById('curl-snippet').textContent =
+        '# 1. Device Handshake (eSSL / ZKTeco ADMS)\n' +
+        'curl "' + adms + '?SN=ESSL-GATE-01&options=all"\n\n' +
+        '# 2. Push a Late Attendance Punch (tab-separated ATTLOG)\n' +
+        'curl -X POST "' + adms + '?SN=ESSL-GATE-01&table=ATTLOG" \\\n' +
+        '  -H "Content-Type: text/plain" \\\n' +
+        '  --data-binary $\'1003\\t' + data.today + ' 09:26:10\\t0\\t1\'';
+    }
+
+    async function refresh() {
+      var r = await fetch('/api/state');
+      render(await r.json());
+    }
+
+    async function runTimeline() {
+      var btn = document.getElementById('btn-timeline');
+      btn.disabled = true;
+      try {
+        await fetch('/api/simulate/timeline', { method: 'POST' });
+        await refresh();
+        toast('Morning timeline completed (08:48–09:45 AM)');
+      } finally { btn.disabled = false; }
+    }
+
+    async function sendSinglePunch() {
+      var pin = document.getElementById('sim-staff').value;
+      var time = document.getElementById('sim-time').value;
+      await fetch('/api/simulate/punch', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ pin: pin, time: time })
+      });
+      await refresh();
+      toast('ADMS punch pushed for PIN ' + pin + ' at ' + time);
+    }
+
+    async function runAbsentCheck() {
+      await fetch('/api/simulate/absent-check', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+      await refresh();
+      toast('Absent roll-call completed & Management / HR Lead alerted');
+    }
+
+    async function resetSandbox() {
+      await fetch('/api/reset', { method: 'POST' });
+      await refresh();
+      toast('Today\'s logs & alerts cleared (roster, shift & channels kept)');
+    }
+
+    function showDelivery(test) {
+      var box = document.getElementById('delivery-result');
+      if (!test) { box.style.display = 'none'; return; }
+      function line(name, d) {
+        if (!d || d.mode === 'sandbox') return '<div><strong>' + name + ':</strong> Sandbox Mode — payload logged, nothing sent live.</div>';
+        return '<div><strong>' + name + (d.kind ? ' (' + esc(d.kind) + ')' : '') + ':</strong> HTTP ' + esc(d.status) + ' — ' + (d.ok ? 'Delivered' : 'Failed') + '</div>' +
+          (d.body ? '<pre>' + esc(d.body) + '</pre>' : (d.ok ? '<pre>(empty response body — normal for Teams webhooks on success)</pre>' : ''));
+      }
+      box.style.display = 'block';
+      box.innerHTML = '<strong>Live test alert result</strong>' + line('Microsoft Teams', test.teams) + line('WhatsApp Cloud API', test.whatsapp);
+    }
+
+    async function saveChannels(sendTest) {
+      var body = { sendTest: sendTest };
+      var t = document.getElementById('cfg-teams').value.trim();
+      var ph = document.getElementById('cfg-wa-phone').value.trim();
+      var tk = document.getElementById('cfg-wa-token').value.trim();
+      var to = document.getElementById('cfg-wa-to').value.trim();
+      if (t) body.teamsWebhookUrl = t;
+      if (ph) body.waPhoneNumberId = ph;
+      if (tk) body.waAccessToken = tk;
+      if (to) body.recipientWhatsApp = to;
+      var res = await api('/api/config/channels', 'POST', body);
+      if (!res.ok) { toast(res.data.error || 'Failed to save'); return; }
+      await refresh();
+      if (sendTest) showDelivery(res.data.test);
+      toast(sendTest ? 'Settings saved & test alert triggered' : 'Channel settings saved');
+    }
+
+    async function clearChannels() {
+      ['cfg-teams','cfg-wa-phone','cfg-wa-token','cfg-wa-to'].forEach(function(id) { document.getElementById(id).value = ''; });
+      var res = await api('/api/config/channels', 'POST', { teamsWebhookUrl: '', waPhoneNumberId: '', clearWaToken: true, waRecipient: '' });
+      showDelivery(null);
+      await refresh();
+      toast(res.ok ? 'Channels cleared — back to Sandbox Mode' : 'Failed');
+    }
+
+    async function addStaff() {
+      var body = { pin: document.getElementById('st-pin').value, name: document.getElementById('st-name').value, dept: document.getElementById('st-dept').value, role: document.getElementById('st-role').value };
+      var res = await api('/api/staff', 'POST', body);
+      if (!res.ok) { toast(res.data.error || 'Could not save employee'); return; }
+      ['st-pin','st-name','st-dept','st-role'].forEach(function(id) { document.getElementById(id).value = ''; });
+      await refresh();
+      toast('Employee ' + res.data.action + ': ' + body.name);
+    }
+    function editStaff(pin) {
+      var s = (window.__staff || []).filter(function(x) { return x.pin === pin; })[0];
+      if (!s) return;
+      document.getElementById('st-pin').value = s.pin; document.getElementById('st-name').value = s.name;
+      document.getElementById('st-dept').value = s.dept; document.getElementById('st-role').value = s.role || '';
+      document.getElementById('st-name').focus();
+    }
+    async function removeStaff(pin) {
+      if (!confirm('Remove employee PIN ' + pin + ' from the roster?')) return;
+      var res = await api('/api/staff/' + encodeURIComponent(pin), 'DELETE');
+      await refresh();
+      toast(res.ok ? 'Removed PIN ' + pin : (res.data.error || 'Remove failed'));
+    }
+    function loadCsvFile(input) {
+      var f = input.files && input.files[0]; if (!f) return;
+      var rd = new FileReader();
+      rd.onload = function() { document.getElementById('csv-text').value = rd.result; };
+      rd.readAsText(f);
+    }
+    async function importCsv() {
+      var text = document.getElementById('csv-text').value;
+      if (!text.trim()) { toast('Upload or paste CSV first'); return; }
+      var res = await api('/api/staff/import-csv', 'POST', text, true);
+      var d = res.data;
+      document.getElementById('csv-result').textContent = res.ok ? ('Imported ' + d.imported + ' (' + d.added + ' added, ' + d.updated + ' updated' + (d.skipped && d.skipped.length ? ', ' + d.skipped.length + ' skipped' : '') + '). Roster now ' + d.total + ' staff.') : (d.error || 'Import failed');
+      await refresh();
+    }
+    async function restoreSample() {
+      if (!confirm('Replace the current roster with the 5 Example Demo Employees?')) return;
+      await api('/api/staff/restore-sample', 'POST', {});
+      await refresh();
+      toast('Sample employees restored');
+    }
+    async function saveShift() {
+      var body = {
+        start: document.getElementById('sh-start').value, graceMinutes: document.getElementById('sh-grace').value,
+        absentCheckAt: document.getElementById('sh-absent').value, orgName: document.getElementById('sh-org').value, recipientName: document.getElementById('sh-corr').value,
+        recipientWhatsApp: document.getElementById('sh-wa').value
+      };
+      var res = await api('/api/config/shift', 'POST', body);
+      window.__shiftDirty = false;
+      await refresh();
+      toast(res.ok ? 'Shift & alert rules saved' : (res.data.error || 'Save failed'));
+    }
+    ['sh-start','sh-grace','sh-absent','sh-org','sh-corr','sh-wa'].forEach(function(id) {
+      var el = document.getElementById(id); if (el) el.addEventListener('input', function() { window.__shiftDirty = true; });
+    });
+
+    function copyCurl() {
+      navigator.clipboard.writeText(document.getElementById('curl-snippet').textContent)
+        .then(function() { toast('curl command copied'); });
+    }
+
+    refresh();
+  </script>
+</body>
+</html>
